@@ -51,7 +51,30 @@ export class BasePage {
   async expectUrlContains(path: string) {
     await expect(this.page).toHaveURL(path, { timeout: TIMEOUT.MEDIUM });
   }
-  
 
+  async generateTitle(title:string){
+    return `${title} ${Math.random().toString().slice(2,7)}`;
+  }
 
+  async fillDateOrDateTime(selector:string, value:string){
+    const input= this.page.locator(selector);
+    const type= await input.getAttribute("type");
+
+    await input.click();
+
+    if (type==="datetime-local") {
+      const [datePart, timePart] = value.split(" ");
+      await input.type(datePart + " ");
+      if (timePart) {
+        await input.press("Tab");
+        await input.type(timePart);
+      }
+    } 
+    else if (type === "date") {
+      await input.type(value);
+    } 
+    else {
+      throw new Error(`Unsupported input type: ${type}`);
+    }
+  }
 }
